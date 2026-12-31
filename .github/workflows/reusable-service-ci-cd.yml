@@ -17,15 +17,21 @@ on:
         required: false
         default: true
         type: boolean
+      enable_release_please:
+        description: Manage SemVer releases via Release Please and gate PRO deploys on Release PR merges
+        required: false
+        default: true
+        type: boolean
 
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
   packages: read
   id-token: write
 
 jobs:
-  build-and-test:
-    name: Build, test and push image
+  verify:
+    name: Verify and package
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -41,11 +47,53 @@ jobs:
           server-username: 'GITHUB_ACTOR'
           server-password: 'GITHUB_TOKEN'
 
-      - name: Build and run unit tests
+      - name: Build and run tests
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: mvn -B clean package
+        run: mvn -B clean verify
+
+      - name: Upload built JAR
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-jar
+          path: target/*.jar
+          if-no-files-found: error
+          retention-days: 1
+
+  release-please:
+    name: Release Please
+    needs: verify
+    if: ${{ inputs.enable_release_please && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - name: Run Release Please
+        id: release
+        uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+  build-and-push:
+    name: Build and push container image
+    needs: [verify, release-please]
+    if: ${{ always() && github.event_name != 'pull_request' && needs.verify.result == 'success' && (needs.release-please.result == 'success' || needs.release-please.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.docker.outputs.image_tag }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download built JAR
+        uses: actions/download-artifact@v4
+        with:
+          name: app-jar
+          path: target
 
       - name: Authenticate to Google Cloud (OIDC)
         uses: google-github-actions/auth@v2
@@ -60,14 +108,29 @@ jobs:
         run: gcloud auth configure-docker "${{ secrets.GCP_REGION }}-docker.pkg.dev" --quiet
 
       - name: Build and push container image
+        id: docker
         run: |
-          IMAGE="${{ secrets.GCP_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ secrets.GCP_AR_REPO }}/${{ inputs.service_name }}:${{ github.sha }}"
-          docker build -t "${IMAGE}" .
-          docker push "${IMAGE}"
+          set -euo pipefail
+          BASE_IMAGE="${{ secrets.GCP_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ secrets.GCP_AR_REPO }}/${{ inputs.service_name }}"
+          RELEASE_CREATED="${{ needs.release-please.outputs.release_created }}"
+          RELEASE_VERSION="${{ needs.release-please.outputs.version }}"
+
+          if [[ "${RELEASE_CREATED}" == "true" && -n "${RELEASE_VERSION}" ]]; then
+            IMAGE_TAG="${RELEASE_VERSION}"
+            docker build -t "${BASE_IMAGE}:${IMAGE_TAG}" -t "${BASE_IMAGE}:${{ github.sha }}" .
+            docker push "${BASE_IMAGE}:${IMAGE_TAG}"
+            docker push "${BASE_IMAGE}:${{ github.sha }}"
+          else
+            IMAGE_TAG="${{ github.sha }}"
+            docker build -t "${BASE_IMAGE}:${IMAGE_TAG}" .
+            docker push "${BASE_IMAGE}:${IMAGE_TAG}"
+          fi
+
+          echo "image_tag=${IMAGE_TAG}" >> "${GITHUB_OUTPUT}"
 
   deploy-dev:
     name: Deploy to DEV (Cloud Run)
-    needs: build-and-test
+    needs: build-and-push
     runs-on: ubuntu-latest
     environment:
       name: dev
@@ -114,7 +177,7 @@ jobs:
           PY
 
           SERVICE="${{ inputs.service_name }}-dev"
-          IMAGE="${{ secrets.GCP_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ secrets.GCP_AR_REPO }}/${{ inputs.service_name }}:${{ github.sha }}"
+          IMAGE="${{ secrets.GCP_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ secrets.GCP_AR_REPO }}/${{ inputs.service_name }}:${{ needs.build-and-push.outputs.image_tag }}"
 
           gcloud run deploy "${SERVICE}" \
             --image="${IMAGE}" \
@@ -134,8 +197,8 @@ jobs:
 
   deploy-pro:
     name: Deploy to PRO (Cloud Run)
-    needs: deploy-dev
-    if: ${{ inputs.deploy_pro }}
+    needs: [build-and-push, release-please, deploy-dev]
+    if: ${{ always() && inputs.deploy_pro && needs.deploy-dev.result == 'success' && (needs.release-please.outputs.release_created == 'true' || !inputs.enable_release_please || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     environment:
       name: pro
@@ -182,7 +245,7 @@ jobs:
           PY
 
           SERVICE="${{ inputs.service_name }}-pro"
-          IMAGE="${{ secrets.GCP_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ secrets.GCP_AR_REPO }}/${{ inputs.service_name }}:${{ github.sha }}"
+          IMAGE="${{ secrets.GCP_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ secrets.GCP_AR_REPO }}/${{ inputs.service_name }}:${{ needs.build-and-push.outputs.image_tag }}"
 
           gcloud run deploy "${SERVICE}" \
             --image="${IMAGE}" \

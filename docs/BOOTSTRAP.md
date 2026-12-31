@@ -5,9 +5,10 @@ Guía reproducible para configurar las 5 cuentas *free-tier*, los 2 repositorios
 ## 1. GitHub: repositorios y entornos
 
 1. Crea los repositorios públicos `platform-core` y `sample-service`.
-2. En `sample-service` → **Settings → Environments**:
-   - **`dev`**: sin reglas de protección (auto-deploy en cada push a `main`).
-   - **`pro`**: activa **Required reviewers** con tu usuario de GitHub (promoción manual).
+2. En **ambos** repositorios (`platform-core` y `sample-service`) → **Settings → Actions → General → Workflow permissions**, activa **Allow GitHub Actions to create and approve pull requests** (necesario para que Release Please abra las Release PRs).
+3. En `sample-service` → **Settings → Environments**:
+   - **`dev`**: sin reglas de protección (auto-deploy en cada push de código a `main`).
+   - **`pro`**: activa **Required reviewers** con tu usuario de GitHub (se ejecuta al mergear una Release PR o en `workflow_dispatch`, siempre con promoción manual).
 
 ## 2. Google Cloud: Cloud Run + Artifact Registry + Workload Identity Federation
 
