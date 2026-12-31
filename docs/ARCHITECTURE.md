@@ -31,7 +31,7 @@ flowchart LR
     CR -->|Envía OTLP| GC
 ```
 
-## 2. Flujo de entrega (CI/CD — "mini-AdminNow")
+## 2. Flujo de entrega (CI/CD — "mini-AdminConfig")
 
 ```mermaid
 flowchart LR
