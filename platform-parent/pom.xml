@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.16</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>dev.platform</groupId>
+    <artifactId>platform-parent</artifactId>
+    <version>0.1.0</version>
+    <packaging>pom</packaging>
+
+    <name>Platform Parent POM</name>
+    <description>Opinionated parent POM with Java 25, Spring Boot 3.5.x, OpenTelemetry, and Flagsmith BOMs</description>
+
+    <properties>
+        <java.version>25</java.version>
+        <maven.compiler.release>25</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <platform-core.version>0.1.0</platform-core.version>
+        <opentelemetry-instrumentation.version>2.34.0</opentelemetry-instrumentation.version>
+        <flagsmith.version>8.6.0</flagsmith.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>io.opentelemetry.instrumentation</groupId>
+                <artifactId>opentelemetry-instrumentation-bom</artifactId>
+                <version>${opentelemetry-instrumentation.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>dev.platform</groupId>
+                <artifactId>platform-starter</artifactId>
+                <version>${platform-core.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.flagsmith</groupId>
+                <artifactId>flagsmith-java-client</artifactId>
+                <version>${flagsmith.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <repositories>
+        <repository>
+            <id>github</id>
+            <name>GitHub Packages - platform-core</name>
+            <url>https://maven.pkg.github.com/dyanezg/platform-core</url>
+        </repository>
+    </repositories>
+
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>GitHub Packages - platform-core</name>
+            <url>https://maven.pkg.github.com/dyanezg/platform-core</url>
+        </repository>
+    </distributionManagement>
+</project>

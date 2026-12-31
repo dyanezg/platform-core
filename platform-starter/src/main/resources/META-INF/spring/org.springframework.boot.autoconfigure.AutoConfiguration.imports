@@ -1,0 +1,4 @@
+dev.platform.starter.config.PlatformDynamicConfigAutoConfiguration
+dev.platform.starter.security.PlatformSecurityAutoConfiguration
+dev.platform.starter.traffic.PlatformTrafficAuditAutoConfiguration
+dev.platform.starter.error.PlatformWebAutoConfiguration
