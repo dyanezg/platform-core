@@ -81,7 +81,7 @@ En Grafana Cloud Portal → **OpenTelemetry → Configure → Generate now**:
 
 1. Crea el proyecto `sample-service` (entornos `Development` y `Production`).
 2. Crea una **Server-side Environment Key** (`ser.*`) en cada entorno desde **`<> SDK Keys`**.
-3. Crea las features `traffic_audit_enabled` (`true` en DEV, `false` en PRO) y `greeting_message` (`"Hola desde DEV (ConfigNow)"` / `"Hola desde PRO (ConfigNow)"`).
+3. Crea las features `traffic_audit_enabled` (`true` en DEV, `false` en PRO) y `greeting_message` (`"Hola desde DEV (Flagsmith)"` / `"Hola desde PRO (Flagsmith)"`).
 4. Guarda cada key como Environment Secret `FLAGSMITH_API_KEY` en `dev` y `pro`.
 
 ## 6. Checklist de configuración en `sample-service`
