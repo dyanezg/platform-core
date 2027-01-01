@@ -142,6 +142,7 @@ jobs:
   deploy-dev:
     name: Deploy to DEV (Cloud Run)
     needs: build-and-push
+    if: ${{ always() && needs.build-and-push.result == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: dev
