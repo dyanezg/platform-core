@@ -15,6 +15,7 @@ Núcleo reutilizable de la plataforma Java open-source y cero-infraestructura:
 
 ## Documentación
 
+- [Capacidades y alcance actual (`platform-core` vs microservicios)](docs/CAPABILITIES.md)
 - [Arquitectura y configuración](docs/ARCHITECTURE.md)
 - [Guía de bootstrap de cuentas y secretos](docs/BOOTSTRAP.md)
 - [Guía de releases automáticas (Release Please)](docs/RELEASES.md)
