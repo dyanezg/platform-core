@@ -14,9 +14,11 @@ import dev.platform.starter.traffic.TrafficAuditFilter;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration;
+import org.springframework.boot.autoconfigure.security.SecurityProperties;
 import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
 import org.springframework.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -42,6 +44,9 @@ class PlatformAutoConfigurationTest {
                             .isInstanceOf(FallbackDynamicConfigService.class);
                     assertThat(context).hasSingleBean(SecurityFilterChain.class);
                     assertThat(context).hasSingleBean(TrafficAuditFilter.class);
+                    FilterRegistrationBean<?> registration =
+                            context.getBean("trafficAuditFilterRegistration", FilterRegistrationBean.class);
+                    assertThat(registration.getOrder()).isLessThan(SecurityProperties.DEFAULT_FILTER_ORDER);
                     assertThat(context).hasSingleBean(PlatformExceptionHandler.class);
                 });
     }
