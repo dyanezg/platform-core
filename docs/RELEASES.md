@@ -6,6 +6,18 @@ No hay que editar versiones en los `pom.xml` a mano.
 
 ---
 
+## 0. Estrategia de ramas (Trunk-Based, sin rama `develop`)
+
+Este piloto utiliza una sola rama permanente (**`main`**) con ramas cortas de trabajo (`feature/*`, `fix/*`) en lugar de GitFlow (`develop` + `main`):
+
+- **Ramas `feature/*` o `fix/*` → PR a `main`**: solo ejecutan `verify` (compilación y tests).
+- **Merge a `main`**: despliega automáticamente en **DEV** y Release Please abre/actualiza la **Release PR** (`chore(main): release X.Y.Z`).
+- **Merge de la Release PR en `main`**: cierra la versión (`vX.Y.Z`), publica el paquete o imagen `:X.Y.Z` y dispara **PRO** (pausado hasta aprobación manual).
+
+De este modo **DEV** y **PRO** quedan separados sin mantener dos ramas permanentes ni resolver conflictos de versiones en `pom.xml`/`CHANGELOG.md` entre `develop` y `main`.
+
+---
+
 ## 1. Conventional Commits y cálculo de versión
 
 Release Please analiza los mensajes de commit que llegan a `main` y decide el salto de versión automáticamente.
@@ -93,6 +105,20 @@ De este modo:
 - **DEV** siempre tiene la última versión de `main` de forma continua.
 - **PRO** solo se despliega cuando cierras una Release PR (y tras tu aprobación manual en el entorno `pro`), usando exactamente la misma imagen inmutable `:X.Y.Z` ya verificada en DEV.
 - En caso de emergencia, puedes lanzar el workflow manualmente (`workflow_dispatch`) para desplegar sin pasar por una Release PR (manteniendo la aprobación manual en `pro`).
+
+### Ejemplo paso a paso (de `feature/*` hasta PRO)
+
+1. **Desarrollo en rama corta (`feature/orders-endpoint` → PR a `main`)**:
+   Haces un commit `feat: add orders endpoint` y mergeas tu PR a `main`.
+   - GitHub Actions despliega automáticamente ese cambio en **DEV** (`sample-service-dev`).
+   - En paralelo, **Release Please** detecta el `feat:` y abre automáticamente una PR titulada `chore(main): release 0.2.0` que solo actualiza `<version>` en `pom.xml`, `.release-please-manifest.json` y `CHANGELOG.md`. **PRO todavía no se toca.**
+2. **Acumulación de cambios en DEV**:
+   Si sigues mergeando más `feat:` o `fix:` en `main`, cada cambio sigue saliendo automáticamente a **DEV** y Release Please va actualizando la **misma** Release PR acumulando las notas del changelog (no abre una PR por commit).
+3. **Publicación de versión y paso a PRO (merge de la Release PR)**:
+   Cuando decides subir esa versión a producción, vas a *Pull Requests* y haces **Merge** de `chore(main): release 0.2.0` sobre `main`. El workflow detecta que se ha cerrado una Release PR y ejecuta automáticamente:
+   1. Crea el **tag Git `v0.2.0`** y la **GitHub Release `v0.2.0`** con el changelog.
+   2. Construye y sube la imagen Docker con etiqueta **`:0.2.0`** (además de `:<git-sha>`) y la despliega en **DEV**.
+   3. Dispara el job **`deploy-pro`**, que **se queda en pausa** esperando a que pulses **Review deployments → Approve and deploy** en el entorno `pro`. Al aprobarlo, despliega la imagen `:0.2.0` en **Cloud Run PRO**.
 
 ---
 
