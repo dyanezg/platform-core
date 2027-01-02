@@ -40,10 +40,14 @@ public class PlatformSecurityAutoConfiguration {
         String[] publicPaths = properties.getPublicPaths().toArray(String[]::new);
         return http.csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth.requestMatchers(publicPaths)
-                        .permitAll()
-                        .anyRequest()
-                        .authenticated())
+                .authorizeHttpRequests(auth -> {
+                    auth.requestMatchers(publicPaths).permitAll();
+                    if (StringUtils.hasText(properties.getActuatorScope())) {
+                        auth.requestMatchers("/actuator/**")
+                                .hasAuthority("SCOPE_" + properties.getActuatorScope());
+                    }
+                    auth.anyRequest().authenticated();
+                })
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
                 .build();
     }

@@ -25,6 +25,7 @@
         <platform-core.version>0.2.0</platform-core.version> <!-- x-release-please-version -->
         <opentelemetry-instrumentation.version>2.34.0</opentelemetry-instrumentation.version>
         <flagsmith.version>8.6.0</flagsmith.version>
+        <spring-boot-admin.version>3.5.9</spring-boot-admin.version>
     </properties>
 
     <dependencyManagement>
@@ -33,6 +34,14 @@
                 <groupId>io.opentelemetry.instrumentation</groupId>
                 <artifactId>opentelemetry-instrumentation-bom</artifactId>
                 <version>${opentelemetry-instrumentation.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>de.codecentric</groupId>
+                <artifactId>spring-boot-admin-dependencies</artifactId>
+                <version>${spring-boot-admin.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>

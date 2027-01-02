@@ -19,8 +19,33 @@ class PlatformEnvironmentPostProcessorTest {
         postProcessor.postProcessEnvironment(environment, new SpringApplication());
 
         assertThat(environment.getProperty("management.endpoint.health.probes.enabled")).isEqualTo("true");
+        assertThat(environment.getProperty("management.endpoints.web.exposure.include")).isEqualTo("health,info");
+        assertThat(environment.getProperty("management.endpoint.env.show-values")).isEqualTo("NEVER");
+        assertThat(environment.getProperty("spring.boot.admin.client.enabled")).isEqualTo("false");
         assertThat(environment.getProperty("otel.exporter.otlp.protocol")).isEqualTo("http/protobuf");
         assertThat(environment.getProperty("otel.sdk.disabled")).isEqualTo("true");
+    }
+
+    @Test
+    void exposesExtendedActuatorEndpointsAndSanitizesValuesWhenAdminIsEnabled() {
+        MockEnvironment environment = new MockEnvironment();
+        environment.getPropertySources().addFirst(new MapPropertySource("test-env", Map.of(
+                "PLATFORM_ADMIN_ENABLED", "true",
+                "PLATFORM_ADMIN_SERVER_URL", "https://fenix-admin.example.run.app",
+                "PLATFORM_ADMIN_SERVICE_BASE_URL", "https://sample-service.example.run.app")));
+
+        postProcessor.postProcessEnvironment(environment, new SpringApplication());
+
+        assertThat(environment.getProperty("management.endpoints.web.exposure.include"))
+                .contains("health", "info", "loggers", "env", "metrics", "threaddump");
+        assertThat(environment.getProperty("management.endpoint.env.show-values")).isEqualTo("NEVER");
+        assertThat(environment.getProperty("management.endpoint.configprops.show-values")).isEqualTo("NEVER");
+        assertThat(environment.getProperty("management.endpoint.health.show-details")).isEqualTo("when_authorized");
+        assertThat(environment.getProperty("spring.boot.admin.client.enabled")).isEqualTo("true");
+        assertThat(environment.getProperty("spring.boot.admin.client.url"))
+                .isEqualTo("https://fenix-admin.example.run.app");
+        assertThat(environment.getProperty("spring.boot.admin.client.instance.service-base-url"))
+                .isEqualTo("https://sample-service.example.run.app");
     }
 
     @Test

@@ -9,6 +9,7 @@ public class PlatformSecurityProperties {
     private boolean enabled = true;
     private String issuerUri;
     private String audience;
+    private String actuatorScope = "admin:actuator";
     private List<String> publicPaths = List.of("/actuator/health", "/actuator/health/**", "/actuator/info");
 
     public boolean isEnabled() {
@@ -33,6 +34,14 @@ public class PlatformSecurityProperties {
 
     public void setAudience(String audience) {
         this.audience = audience;
+    }
+
+    public String getActuatorScope() {
+        return actuatorScope;
+    }
+
+    public void setActuatorScope(String actuatorScope) {
+        this.actuatorScope = actuatorScope;
     }
 
     public List<String> getPublicPaths() {

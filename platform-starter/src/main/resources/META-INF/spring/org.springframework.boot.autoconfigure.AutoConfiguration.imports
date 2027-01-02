@@ -1,3 +1,4 @@
+dev.platform.starter.admin.PlatformAdminAutoConfiguration
 dev.platform.starter.config.PlatformDynamicConfigAutoConfiguration
 dev.platform.starter.security.PlatformSecurityAutoConfiguration
 dev.platform.starter.traffic.PlatformTrafficAuditAutoConfiguration
