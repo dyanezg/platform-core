@@ -11,7 +11,7 @@
 
     <groupId>dev.platform</groupId>
     <artifactId>platform-parent</artifactId>
-    <version>0.2.0</version>
+    <version>0.3.0</version>
     <packaging>pom</packaging>
 
     <name>Platform Parent POM</name>
@@ -22,7 +22,7 @@
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <platform-core.version>0.2.0</platform-core.version> <!-- x-release-please-version -->
+        <platform-core.version>0.3.0</platform-core.version> <!-- x-release-please-version -->
         <opentelemetry-instrumentation.version>2.34.0</opentelemetry-instrumentation.version>
         <flagsmith.version>8.6.0</flagsmith.version>
         <spring-boot-admin.version>3.5.9</spring-boot-admin.version>

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/dyanezg/platform-core/compare/v0.2.0...v0.3.0) (2027-01-02)
+
+
+### Features
+
+* add Spring Boot Admin BOM, actuator scope security, and admin exposure defaults ([5ec8228](https://github.com/dyanezg/platform-core/commit/5ec82281395ef74c02a4a3e6c304d2ce65a5d78f))
+
 ## [0.2.0](https://github.com/dyanezg/platform-core/compare/v0.1.0...v0.2.0) (2027-01-01)
 
 
